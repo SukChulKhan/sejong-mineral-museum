@@ -8,6 +8,11 @@
   const minerals = window.MUSEUM.minerals;
   const byId = Object.fromEntries(minerals.map((item) => [item.id, item]));
   const byCat = Object.fromEntries(categories.map((cat) => [cat.id, cat]));
+  const specimenPhotos = new Set([
+    "A_001", "A_002", "A_003", "A_004", "A_005",
+    "B_006", "B_007", "B_008", "B_009",
+    "C_010", "C_011", "C_012", "C_014", "C_015"
+  ]);
 
 
   function mineralsOf(catId) {
@@ -77,6 +82,27 @@
     `;
   }
 
+  function plateHtml(item) {
+    if (specimenPhotos.has(item.id)) {
+      return `<figure class="plate photo">
+        <img src="assets/specimens/${item.id}.jpg" alt="${escapeHtml(item.name)} 표본">
+        <figcaption>
+          <span class="code">${item.id}</span>
+          <strong>${escapeHtml(item.name)}</strong>
+          <span class="mineral-color">${escapeHtml(item.colorName)}</span>
+        </figcaption>
+      </figure>`;
+    }
+    return `<div class="plate" style="${plateStyle(item)}">
+      <span class="code">${item.id}</span>
+      <div>
+        <strong>${escapeHtml(item.name)}</strong>
+        <em>${escapeHtml(item.en)}</em>
+      </div>
+      <span>${escapeHtml(item.colorName)}</span>
+    </div>`;
+  }
+
   function plateStyle(item) {
     const dark = isDark(item.color);
     return `background:
@@ -122,14 +148,7 @@
         ${cat.life ? `<p>${cat.life}</p>` : ""}
         <div class="mineral-tabs" role="tablist" aria-label="${cat.title} 광물 탭">${tabsHtml}</div>
         <section class="detail" aria-live="polite">
-          <div class="plate" style="${plateStyle(current)}">
-            <span class="code">${current.id}</span>
-            <div>
-              <strong>${current.name}</strong>
-              <em>${current.en}</em>
-            </div>
-            <span>${current.colorName}</span>
-          </div>
+          ${plateHtml(current)}
           <div>
             <h3>${current.name}</h3>
             <p class="en-name">${current.en}</p>
