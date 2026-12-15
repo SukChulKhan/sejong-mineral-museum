@@ -119,7 +119,7 @@
           <span class="chip">전시 표본 ${list.length}점</span>
         </div>
         <p>${cat.summary}</p>
-        <p>${cat.life}</p>
+        ${cat.life ? `<p>${cat.life}</p>` : ""}
         <div class="mineral-tabs" role="tablist" aria-label="${cat.title} 광물 탭">${tabsHtml}</div>
         <section class="detail" aria-live="polite">
           <div class="plate" style="${plateStyle(current)}">
