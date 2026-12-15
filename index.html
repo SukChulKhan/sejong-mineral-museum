@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="세종과학고등학교 광물관. 광물 분류표와 99개의 전시 광물을 화학 성분과 생성 환경으로 살펴봅니다.">
+  <title>세종과학고 광물관</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e2a24'/%3E%3Cpath fill='%23d7c39a' d='M16 5l9 7-3.2 13H10.2L7 12z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#view">본문으로</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#/">
+        <small>SEJONG MINERAL MUSEUM</small>
+        <strong>세종과학고 광물관</strong>
+        <span>Sejong Mineral Museum · 지구의 구성 광물과 생활</span>
+      </a>
+      <form class="search" id="searchForm" role="search">
+        <input id="searchInput" type="search" placeholder="광물 이름, 번호, 화학식" aria-label="광물 검색">
+        <button type="submit">찾기</button>
+      </form>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="광물 분류"></nav>
+  </header>
+  <main id="view"></main>
+  <footer class="site-footer">
+    세종과학고등학교 광물관 · 전시 광물은 화학적 분류와 생성 환경의 순서로 배열되어 있습니다.
+  </footer>
+  <noscript>이 홈페이지는 자바스크립트가 필요합니다. 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

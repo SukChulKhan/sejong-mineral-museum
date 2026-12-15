@@ -1,0 +1,227 @@
+(function () {
+  const view = document.getElementById("view");
+  const tabs = document.getElementById("tabs");
+  const searchForm = document.getElementById("searchForm");
+  const searchInput = document.getElementById("searchInput");
+
+  const categories = window.MUSEUM.categories;
+  const minerals = window.MUSEUM.minerals;
+  const byId = Object.fromEntries(minerals.map((item) => [item.id, item]));
+  const byCat = Object.fromEntries(categories.map((cat) => [cat.id, cat]));
+
+
+  function mineralsOf(catId) {
+    return minerals.filter((item) => item.cat === catId);
+  }
+
+  function parseHash() {
+    const raw = (location.hash || "#/").replace(/^#/, "");
+    const parts = raw.split("/").filter(Boolean);
+    if (parts[0] === "cat" && byCat[parts[1]]) {
+      return { page: "cat", cat: parts[1], mineral: parts[2] || null };
+    }
+    if (parts[0] === "mineral" && byId[parts[1]]) {
+      const mineral = byId[parts[1]];
+      return { page: "cat", cat: mineral.cat, mineral: mineral.id };
+    }
+    if (parts[0] === "search") {
+      return { page: "search", q: decodeURIComponent(parts.slice(1).join("/") || "") };
+    }
+    return { page: "home" };
+  }
+
+  function go(hash) {
+    if (location.hash === hash) render();
+    else location.hash = hash;
+  }
+
+  function renderTabs(state) {
+    const items = [{ id: "home", label: "홈", href: "#/" }].concat(
+      categories.map((cat) => ({ id: cat.id, label: cat.tab, href: "#/cat/" + cat.id }))
+    );
+    tabs.innerHTML = items.map((item) => {
+      const active = item.id === "home" ? state.page === "home" : state.page === "cat" && state.cat === item.id;
+      return `<button type="button" data-href="${item.href}" class="${active ? "active" : ""}" ${active ? 'aria-current="page"' : ""}>${item.label}</button>`;
+    }).join("");
+  }
+
+  function renderHome() {
+    const cards = categories.map((cat) => {
+      const count = mineralsOf(cat.id).length;
+      return `<button type="button" class="class-card" data-href="#/cat/${cat.id}" aria-label="${cat.id} 영역 전체, ${cat.title}, 표본 ${count}점"><img src="assets/cards/${cat.id}.png" alt="${cat.id}. ${cat.title}"></button>`;
+    }).join("");
+
+    view.innerHTML = `
+      <div class="case-bg" aria-hidden="true">
+        <img src="assets/case-5.jpg" alt="">
+        <img src="assets/case-1.jpg" alt="">
+        <img src="assets/case-3.jpg" alt="">
+        <img src="assets/case-2.jpg" alt="">
+        <img src="assets/case-4.jpg" alt="">
+      </div>
+      <section class="home-stage" aria-labelledby="homeTitle">
+        <div class="hero-head">
+          <div>
+            <p class="kicker">MINERAL CLASSIFICATION LIST</p>
+            <h1 id="homeTitle">광물 분류표</h1>
+          </div>
+          <p>A부터 M까지 각 분류 칸 전체를 누르면 해당 광물로 이동합니다.</p>
+        </div>
+        <div class="class-grid">${cards}</div>
+      </section>
+      <section class="intro" aria-label="광물관 소개">
+        <p>세종과학고 광물관에는 99개의 광물이 전시되어 있습니다.광물은 원소광물, 산화광물, 황화광물, 탄산염광물, 황산염광물, 할로젠화광물, 규산염광물, 페그마타이트환경‧광역변성환경‧접촉변성환경‧풍화 환경‧열수환경 생성광물 순으로 배열하였습니다. 광물이 어떤 화학성분으로 구성되어 있고 어떤 환경에서 만들어지는지 살펴 봅시다.</p>
+        <p>규산염 광물은 지각 전체에서 92~95%를 차지하며 우리가 서 있는 지각의 주요성분입니다.</p>
+        <p>금속 광물은 제련 과정을 거쳐 철, 구리, 알루미늄, 금 등 순수 금속 원소를 추출할 수 있는 경제적 가치가 높은 광물입니다. 주로 산화물, 황화물, 탄산염, 혹은 자연 원소 상태로 산출되며, 추출되는 금속의 용도와 특성에 따라 크게 철금속, 비철금속, 희유 금속 등으로 분류합니다. 금, 은, 구리 등의 몇 종류의 금속은 자연 상태에서 산화되지 않은 원소 상태로 산출될 수 있으며, 인류가 제련을 통하여 처음 사용한 금속은 구리입니다.</p>
+      </section>
+    `;
+  }
+
+  function plateStyle(item) {
+    const dark = isDark(item.color);
+    return `background:
+      radial-gradient(circle at 30% 20%, rgba(255,255,255,0.28), transparent 36%),
+      linear-gradient(160deg, ${item.color}, #1c1915 140%);
+      color:${dark ? "#fff" : "#1c1915"};`;
+  }
+
+  function isDark(hex) {
+    const value = hex.replace("#", "");
+    const r = parseInt(value.slice(0, 2), 16);
+    const g = parseInt(value.slice(2, 4), 16);
+    const b = parseInt(value.slice(4, 6), 16);
+    return (r * 299 + g * 587 + b * 114) / 1000 < 160;
+  }
+
+  function renderCategory(state) {
+    const cat = byCat[state.cat];
+    const list = mineralsOf(cat.id);
+    const current = (state.mineral && byId[state.mineral] && byId[state.mineral].cat === cat.id)
+      ? byId[state.mineral]
+      : list[0];
+    const index = list.findIndex((item) => item.id === current.id);
+    const prev = list[index - 1];
+    const next = list[index + 1];
+
+    const tabsHtml = list.map((item) => {
+      const active = item.id === current.id;
+      const sub = item.group ? item.group : cat.title;
+      return `<button type="button" role="tab" aria-selected="${active}" class="${active ? "active" : ""}" data-href="#/mineral/${item.id}"><small>${item.id} · ${sub}</small>${item.name}</button>`;
+    }).join("");
+
+    view.innerHTML = `
+      <article class="panel">
+        <p class="kicker">${cat.id} · ${cat.basis}</p>
+        <h2>${cat.title}</h2>
+        <p class="lead">${cat.en}</p>
+        <div class="meta-row">
+          <span class="chip">생성 환경 · ${cat.environment}</span>
+          <span class="chip">전시 표본 ${list.length}점</span>
+        </div>
+        <p>${cat.summary}</p>
+        <p>${cat.life}</p>
+        <div class="mineral-tabs" role="tablist" aria-label="${cat.title} 광물 탭">${tabsHtml}</div>
+        <section class="detail" aria-live="polite">
+          <div class="plate" style="${plateStyle(current)}">
+            <span class="code">${current.id}</span>
+            <div>
+              <strong>${current.name}</strong>
+              <em>${current.en}</em>
+            </div>
+            <span>${current.colorName}</span>
+          </div>
+          <div>
+            <h3>${current.name}</h3>
+            <p class="en-name">${current.en}</p>
+            <dl class="facts">
+              <div><dt>전시 번호</dt><dd>${current.id}</dd></div>
+              <div><dt>화학식</dt><dd>${current.formula}</dd></div>
+              <div><dt>분류</dt><dd>${cat.title}${current.group ? " · " + current.group : ""}</dd></div>
+              <div><dt>생성 환경</dt><dd>${current.environment}</dd></div>
+              <div><dt>결정계</dt><dd>${current.system}</dd></div>
+              <div><dt>굳기</dt><dd>${current.hardness}</dd></div>
+              <div><dt>광택</dt><dd>${current.luster}</dd></div>
+              <div><dt>색</dt><dd>${current.colorName}</dd></div>
+              <div><dt>결정 형태</dt><dd>${current.habit}</dd></div>
+              <div><dt>원산지</dt><dd>${current.locality}</dd></div>
+            </dl>
+            <div class="essay">
+              <h4>화학 성분과 특징</h4>
+              <p>${current.chemistry}</p>
+              <h4>생활과의 관계</h4>
+              <p>${current.life}</p>
+            </div>
+            <div class="pager">
+              <button type="button" data-href="${prev ? "#/mineral/" + prev.id : ""}" ${prev ? "" : "disabled"}>이전 광물</button>
+              <button type="button" data-href="${next ? "#/mineral/" + next.id : ""}" ${next ? "" : "disabled"}>다음 광물</button>
+            </div>
+          </div>
+        </section>
+      </article>
+    `;
+    document.title = `${current.name} · ${cat.title} · 세종과학고 광물관`;
+  }
+
+  function renderSearch(state) {
+    const q = (state.q || "").trim().toLowerCase();
+    const hits = minerals.filter((item) => {
+      const cat = byCat[item.cat];
+      const blob = [item.id, item.name, item.en, item.formula, item.locality, item.group, cat.title, cat.tab].join(" ").toLowerCase();
+      return q && blob.includes(q);
+    });
+    view.innerHTML = `
+      <section class="panel">
+        <p class="kicker">SEARCH</p>
+        <h2>광물 찾기</h2>
+        <p class="lead">${q ? `“${escapeHtml(state.q)}” 검색 결과 ${hits.length}점` : "광물 이름, 영어 이름, 전시 번호, 화학식을 입력해 주세요."}</p>
+        <div class="results">
+          ${hits.map((item) => `<button type="button" class="result" data-href="#/mineral/${item.id}"><strong>${item.name}</strong> · ${item.en}<br><small>${item.id} · ${byCat[item.cat].title} · ${item.formula}</small></button>`).join("") || (q ? "<p>해당하는 광물이 없습니다.</p>" : "")}
+        </div>
+      </section>
+    `;
+    document.title = "광물 찾기 · 세종과학고 광물관";
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[ch]));
+  }
+
+  function render() {
+    const state = parseHash();
+    renderTabs(state);
+    document.body.classList.toggle("home-view", state.page === "home");
+    if (state.page === "home") {
+      document.title = "세종과학고 광물관";
+      renderHome();
+    } else if (state.page === "search") {
+      renderSearch(state);
+    } else {
+      renderCategory(state);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  document.addEventListener("click", (event) => {
+    const target = event.target.closest("[data-href]");
+    if (!target) return;
+    const href = target.getAttribute("data-href");
+    if (!href) return;
+    event.preventDefault();
+    go(href);
+  });
+
+  searchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const q = searchInput.value.trim();
+    go("#/search/" + encodeURIComponent(q));
+  });
+
+  window.addEventListener("hashchange", render);
+  render();
+})();
