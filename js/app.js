@@ -8,9 +8,7 @@
   const minerals = window.MUSEUM.minerals;
   const byId = Object.fromEntries(minerals.map((item) => [item.id, item]));
   const byCat = Object.fromEntries(categories.map((cat) => [cat.id, cat]));
-  const specimenPhotos = new Set(
-    minerals.map((item) => item.id).filter((id) => id !== "D_018")
-  );
+  const specimenPhotos = new Set(minerals.map((item) => item.id));
 
 
   function mineralsOf(catId) {
