@@ -318,6 +318,8 @@ body.gallery-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .panorama-track { animation: none; }
   .panorama-viewport { overflow-x: auto; }
+  .footer-track { animation: none; }
+  .footer-marquee { overflow-x: auto; }
 }
 .kicker {
   margin: 0;
@@ -494,11 +496,27 @@ h1, h2, h3 { font-family: "Noto Serif KR", serif; letter-spacing: -0.02em; }
 .result small { color: var(--muted); }
 
 .site-footer {
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 0 20px 36px;
+  max-width: none;
+  margin: 0;
+  padding: 10px 0 28px;
+  overflow: hidden;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
+}
+.footer-marquee { overflow: hidden; }
+.footer-track {
+  display: flex;
+  width: max-content;
+  margin: 0;
+  animation: footer-left 46s linear infinite;
+}
+.footer-track span {
+  white-space: nowrap;
+  padding-right: 4rem;
+}
+@keyframes footer-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 @media (max-width: 800px) {
