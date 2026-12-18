@@ -50,20 +50,28 @@
     }).join("");
   }
 
+  const galleryPhotos = Array.from({ length: 27 }, (_, index) => {
+    return "assets/gallery/" + String(index + 1).padStart(2, "0") + ".jpg";
+  });
+
+  function galleryIcon() {
+    return `<button type="button" class="gallery-icon" data-open-gallery aria-label="전시관의 사진">
+      <span class="gi-side" aria-hidden="true"><span>분류</span><span>전체</span><span>전체</span></span>
+      <span class="gi-main">전시관의<br>사진</span>
+    </button>`;
+  }
+
   function renderHome() {
     const cards = categories.map((cat) => {
       const count = mineralsOf(cat.id).length;
-      return `<button type="button" class="class-card" data-href="#/cat/${cat.id}" aria-label="${cat.id} 영역 전체, ${cat.title}, 표본 ${count}점"><img src="assets/cards/${cat.id}.png" alt="${cat.id}. ${cat.title}"></button>`;
+      const button = `<button type="button" class="class-card" data-href="#/cat/${cat.id}" aria-label="${cat.id} 영역 전체, ${cat.title}, 표본 ${count}점"><img src="assets/cards/${cat.id}.png" alt="${cat.id}. ${cat.title}"></button>`;
+      return cat.id === "M" ? `<div class="m-slot">${button}${galleryIcon()}</div>` : button;
     }).join("");
+    const photos = galleryPhotos.map((src) => `<img src="${src}" alt="">`).join("");
+    const strip = galleryPhotos.map((src, index) => `<img src="${src}" alt="전시관 사진 ${index + 1}">`).join("");
 
     view.innerHTML = `
-      <div class="case-bg" aria-hidden="true">
-        <img src="assets/case-5.jpg" alt="">
-        <img src="assets/case-1.jpg" alt="">
-        <img src="assets/case-3.jpg" alt="">
-        <img src="assets/case-2.jpg" alt="">
-        <img src="assets/case-4.jpg" alt="">
-      </div>
+      <div class="case-bg" aria-hidden="true">${photos}</div>
       <section class="home-stage" aria-labelledby="homeTitle">
         <div class="hero-head">
           <div>
@@ -80,7 +88,23 @@
         <p>인류가 최초로 사용한 금속은 구리이며, 이후 제련을 통해 얻은 철, 납, 아연 등의 금속은 기계·자동차·선박·전선 제조에 폭넓게 쓰이고 있습니다. 또한 석영의 규소, 리튬 광물, 희토류 광물 등은 반도체 웨이퍼와 배터리 제조 등 첨단 산업의 핵심 자원으로 활용되고 있습니다.</p>
         <p>자연이 만든 아름다운 광물을 살펴보시기 바랍니다.</p>
       </section>
+      <div class="panorama" hidden>
+        <div class="panorama-bar">
+          <strong>전시관의 사진</strong>
+          <button type="button" data-close-gallery>닫기</button>
+        </div>
+        <div class="panorama-viewport">
+          <div class="panorama-track">${strip}${strip}</div>
+        </div>
+      </div>
     `;
+  }
+
+  function setGallery(open) {
+    const panorama = document.querySelector(".panorama");
+    if (!panorama) return;
+    panorama.hidden = !open;
+    document.body.classList.toggle("gallery-open", open);
   }
 
   function plateHtml(item) {
@@ -228,12 +252,25 @@
   }
 
   document.addEventListener("click", (event) => {
+    if (event.target.closest("[data-open-gallery]")) {
+      setGallery(true);
+      return;
+    }
+    if (event.target.closest("[data-close-gallery]")) {
+      setGallery(false);
+      return;
+    }
     const target = event.target.closest("[data-href]");
     if (!target) return;
     const href = target.getAttribute("data-href");
     if (!href) return;
     event.preventDefault();
+    setGallery(false);
     go(href);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setGallery(false);
   });
 
   searchForm.addEventListener("submit", (event) => {
