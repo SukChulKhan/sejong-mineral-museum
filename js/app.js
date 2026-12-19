@@ -286,7 +286,7 @@
     if (!href) return;
     event.preventDefault();
     setGallery(false);
-    scrollToPhotoOnRender = Boolean(target.closest(".pager"));
+    scrollToPhotoOnRender = Boolean(target.closest(".pager") || target.closest(".mineral-tabs"));
     go(href);
   });
 
