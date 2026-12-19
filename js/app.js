@@ -232,8 +232,20 @@
     }[ch]));
   }
 
+  let scrollToBottomOnRender = false;
+
+  function pageBottom() {
+    return Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+  }
+
+  function scrollPageToBottom() {
+    window.scrollTo({ top: pageBottom(), left: 0, behavior: "instant" });
+  }
+
   function render() {
     const state = parseHash();
+    const keepAtBottom = scrollToBottomOnRender;
+    scrollToBottomOnRender = false;
     renderTabs(state);
     document.body.classList.toggle("home-view", state.page === "home");
     if (state.page === "home") {
@@ -243,6 +255,14 @@
       renderSearch(state);
     } else {
       renderCategory(state);
+    }
+    if (keepAtBottom) {
+      scrollPageToBottom();
+      const photo = view.querySelector(".plate img");
+      if (photo && !photo.complete) {
+        photo.addEventListener("load", scrollPageToBottom, { once: true });
+      }
+      return;
     }
     window.scrollTo(0, 0);
   }
@@ -262,6 +282,7 @@
     if (!href) return;
     event.preventDefault();
     setGallery(false);
+    scrollToBottomOnRender = Boolean(target.closest(".pager"));
     go(href);
   });
 
