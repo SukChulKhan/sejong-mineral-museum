@@ -232,20 +232,24 @@
     }[ch]));
   }
 
-  let scrollToBottomOnRender = false;
+  let scrollToPhotoOnRender = false;
 
-  function pageBottom() {
-    return Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
-  }
-
-  function scrollPageToBottom() {
-    window.scrollTo({ top: pageBottom(), left: 0, behavior: "instant" });
+  function scrollMineralPhotoIntoView() {
+    const plate = view.querySelector(".detail .plate");
+    if (!plate) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const header = document.querySelector(".site-header");
+    const offset = (header ? header.getBoundingClientRect().height : 0) + 12;
+    const top = plate.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top: Math.max(0, top), left: 0, behavior: "smooth" });
   }
 
   function render() {
     const state = parseHash();
-    const keepAtBottom = scrollToBottomOnRender;
-    scrollToBottomOnRender = false;
+    const keepPhotoInView = scrollToPhotoOnRender;
+    scrollToPhotoOnRender = false;
     renderTabs(state);
     document.body.classList.toggle("home-view", state.page === "home");
     if (state.page === "home") {
@@ -256,11 +260,11 @@
     } else {
       renderCategory(state);
     }
-    if (keepAtBottom) {
-      scrollPageToBottom();
+    if (keepPhotoInView) {
+      scrollMineralPhotoIntoView();
       const photo = view.querySelector(".plate img");
       if (photo && !photo.complete) {
-        photo.addEventListener("load", scrollPageToBottom, { once: true });
+        photo.addEventListener("load", scrollMineralPhotoIntoView, { once: true });
       }
       return;
     }
@@ -282,7 +286,7 @@
     if (!href) return;
     event.preventDefault();
     setGallery(false);
-    scrollToBottomOnRender = Boolean(target.closest(".pager"));
+    scrollToPhotoOnRender = Boolean(target.closest(".pager"));
     go(href);
   });
 

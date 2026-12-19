@@ -408,6 +408,9 @@ h1, h2, h3 { font-family: "Noto Serif KR", serif; letter-spacing: -0.02em; }
   padding-top: 22px;
   align-items: start;
 }
+.detail .plate {
+  scroll-margin-top: 12px;
+}
 .plate {
   border-radius: 20px;
   min-height: 240px;
