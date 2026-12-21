@@ -320,6 +320,7 @@ body.gallery-open { overflow: hidden; }
   .panorama-viewport { overflow-x: auto; }
   .footer-track { animation: none; }
   .footer-marquee { overflow-x: auto; }
+  .mine-scroll { overflow-x: auto; }
 }
 .kicker {
   margin: 0;
@@ -471,6 +472,26 @@ h1, h2, h3 { font-family: "Noto Serif KR", serif; letter-spacing: -0.02em; }
   color: var(--copper);
 }
 .essay p { margin: 0; }
+.detail > div { min-width: 0; }
+.mine-photo { margin: 10px 0 12px; }
+.mine-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.mine-scroll {
+  overflow: hidden;
+  margin-top: 14px;
+  border-radius: 14px;
+  background: #161616;
+}
+.mine-scroll img {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: auto;
+}
 
 .pager {
   display: flex;

@@ -190,6 +190,7 @@
               <p>${current.chemistry}</p>
               <h4>생활과의 관계</h4>
               <p>${current.life}</p>
+              ${mineHtml(current)}
             </div>
             <div class="pager">
               <button type="button" data-href="${prev ? "#/mineral/" + prev.id : ""}" ${prev ? "" : "disabled"}>이전 광물</button>
@@ -200,6 +201,27 @@
       </article>
     `;
     document.title = `${current.name} · ${cat.title} · 세종과학고 광물관`;
+    startMineScroll();
+  }
+
+  function startMineScroll() {
+    const box = document.querySelector(".mine-scroll");
+    if (!box) return;
+    const img = box.querySelector("img");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const run = () => {
+      if (img._mineAnim) img._mineAnim.cancel();
+      const travel = Math.max(0, img.getBoundingClientRect().width - box.clientWidth);
+      if (reduced || travel < 2) return;
+      img._mineAnim = img.animate([
+        { transform: "translateX(0)" },
+        { transform: "translateX(0)", offset: 0.08 },
+        { transform: `translateX(${-travel}px)`, offset: 0.92 },
+        { transform: `translateX(${-travel}px)` }
+      ], { duration: 64000, iterations: Infinity, easing: "linear" });
+    };
+    if (img.complete) run();
+    else img.addEventListener("load", run, { once: true });
   }
 
   function renderSearch(state) {
@@ -220,6 +242,20 @@
       </section>
     `;
     document.title = "광물 찾기 · 세종과학고 광물관";
+  }
+
+  function mineHtml(item) {
+    if (item.id !== "A_001") return "";
+    return `
+      <h4>광산</h4>
+      <figure class="mine-photo">
+        <img src="assets/mines/A_001-gold.jpg" alt="광명동굴에서 산출된 금">
+      </figure>
+      <p>광명동굴은 1912년부터 약 60년 동안 금, 은, 동, 아연 등을 생산한 수도권 최대의 금속광산으로, 전성기 시절에는 1일 최대 250톤을 생산하고 500여 명 이상의 근로자가 근무하기도 했습니다. 채굴은 정과 망치, 착암기로 구멍을 뚫어 다이너마이트를 넣고 폭파시켜 광석을 캐내는 방식으로 이루어졌습니다. 시기별 채굴 및 생산 현황을 살펴보면, 1912년부터 1954년까지는 최소 수백 kg의 황금이 채굴되었으며, 1950년 기준으로는 매장량이 총 1만 9,000톤으로 추정되어 매월 100톤의 금, 은, 동, 아연을 생산했습니다. 이후 1964년에는 채광 규모가 3만 5,530톤에 달했고, 1968년 무렵에는 하루 250톤의 원광석을 채굴했습니다. 특히 1955년부터 폐광된 1972년까지 광명동굴에서 생산된 주요 광물의 총량은 금 52kg, 은 6,070kg, 동 1,247톤, 그리고 아연 3,637톤입니다.</p>
+      <div class="mine-scroll">
+        <img src="assets/mines/A_001-production.webp" alt="광명동굴 시기별 채굴 및 생산 현황">
+      </div>
+    `;
   }
 
   function escapeHtml(value) {
