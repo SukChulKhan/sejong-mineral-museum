@@ -205,8 +205,9 @@
               <h4>화학 성분과 특징</h4>
               <p>${current.chemistry}</p>
               <h4>생활과의 관계</h4>
-              <p>${current.life}</p>
+              ${current.life.split(/\n\n+/).map((para) => `<p>${para}</p>`).join("")}
               ${mineHtml(current)}
+              ${videoHtml(current)}
             </div>
             <div class="pager">
               <button type="button" data-href="${prev ? "#/mineral/" + prev.id : ""}" ${prev ? "" : "disabled"}>이전 광물</button>
@@ -258,6 +259,13 @@
       </section>
     `;
     document.title = "광물 찾기 · 세종과학고 광물관";
+  }
+
+  function videoHtml(item) {
+    if (item.id !== "M_101") return "";
+    return `<figure class="specimen-video">
+      <video controls playsinline preload="metadata" src="assets/videos/moeraki-boulders.mp4">모에라키 해변의 결핵체 동영상</video>
+    </figure>`;
   }
 
   function mineHtml(item) {
