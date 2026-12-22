@@ -310,7 +310,9 @@ body.gallery-open main { z-index: 30; }
   gap: 14px;
   width: max-content;
   animation: panorama-left 110s linear infinite;
+  animation-play-state: paused;
 }
+.panorama.is-playing .panorama-track { animation-play-state: running; }
 .process-track { animation-duration: 36s; }
 .panorama-track img {
   height: min(68vh, 620px);

@@ -112,13 +112,27 @@
     `;
   }
 
+  let galleryTimer = 0;
+
   function setGallery(open) {
     const panels = document.querySelectorAll(".panorama");
     if (!panels.length) return;
+    window.clearTimeout(galleryTimer);
     panels.forEach((panel) => {
       panel.hidden = panel.dataset.panorama !== open;
+      panel.classList.remove("is-playing");
+      const track = panel.querySelector(".panorama-track");
+      if (!track) return;
+      track.style.animation = "none";
+      void track.offsetWidth;
+      track.style.animation = "";
     });
     document.body.classList.toggle("gallery-open", Boolean(open));
+    if (!open) return;
+    galleryTimer = window.setTimeout(() => {
+      const panel = document.querySelector(`.panorama[data-panorama="${open}"]`);
+      if (panel && !panel.hidden) panel.classList.add("is-playing");
+    }, 1000);
   }
 
   function plateHtml(item) {
