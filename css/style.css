@@ -482,6 +482,13 @@ h1, h2, h3 { font-family: "Noto Serif KR", serif; letter-spacing: -0.02em; }
 .essay p { margin: 0; }
 .essay p + p { margin-top: 10px; }
 .specimen-video { margin: 16px 0 0; }
+.specimen-map { margin: 16px 0 0; }
+.specimen-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
 .specimen-video video {
   display: block;
   width: 100%;

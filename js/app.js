@@ -208,6 +208,7 @@
               ${current.life.split(/\n\n+/).map((para) => `<p>${para}</p>`).join("")}
               ${mineHtml(current)}
               ${videoHtml(current)}
+              ${mapHtml(current)}
             </div>
             <div class="pager">
               <button type="button" data-href="${prev ? "#/mineral/" + prev.id : ""}" ${prev ? "" : "disabled"}>이전 광물</button>
@@ -265,6 +266,13 @@
     if (item.id !== "M_101") return "";
     return `<figure class="specimen-video">
       <video controls playsinline preload="metadata" src="assets/videos/moeraki-boulders.mp4">모에라키 해변의 결핵체 동영상</video>
+    </figure>`;
+  }
+
+  function mapHtml(item) {
+    if (item.id !== "M_102") return "";
+    return `<figure class="specimen-map">
+      <img src="assets/mines/M_102-map.jpg" alt="세종과학고등학교 주변의 편마암과 충적층">
     </figure>`;
   }
 
