@@ -68,7 +68,9 @@
         : button;
     }).join("");
     const photos = galleryPhotos.map((src) => `<img src="${src}" alt="">`).join("");
-    const strip = galleryPhotos.map((src, index) => `<img src="${src}" alt="전시관 사진 ${index + 1}">`).join("");
+    const strip = [`<img src="assets/gallery/welcome.jpg" alt="세종과학고 광물관에 오신 것을 환영합니다.">`]
+      .concat(galleryPhotos.map((src, index) => `<img src="${src}" alt="전시관 사진 ${index + 1}">`))
+      .join("");
     const processStrip = processPhotos.map((src, index) => `<img src="${src}" alt="광물 재전시 과정 ${index + 1}">`).join("");
 
     view.innerHTML = `
