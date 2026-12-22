@@ -264,6 +264,13 @@ body.home-view .site-footer {
   padding: 10px 12px;
   font-size: clamp(22px, 2.2vw, 34px);
 }
+.process-icon {
+  background: linear-gradient(180deg, #6d4b5c 0%, #c4bfc2 100%);
+}
+.process-icon .gi-main {
+  font-size: clamp(18px, 1.7vw, 28px);
+  letter-spacing: -0.02em;
+}
 body.gallery-open main { z-index: 30; }
 .panorama {
   position: fixed;
@@ -304,6 +311,7 @@ body.gallery-open main { z-index: 30; }
   width: max-content;
   animation: panorama-left 110s linear infinite;
 }
+.process-track { animation-duration: 36s; }
 .panorama-track img {
   height: min(68vh, 620px);
   width: auto;
